@@ -56,6 +56,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
     private final FontSizes fontSizes = K9.getFontSizes();
 
     private Chip accountNameView;
+    private Chip unreadIndicatorView;
     private BottomBaselineTextView subjectView;
     private ImageView starView;
     private ImageView contactPictureView;
@@ -87,6 +88,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         super.onFinishInflate();
 
         accountNameView = findViewById(R.id.account_name);
+        unreadIndicatorView = findViewById(R.id.unread_indicator);
         subjectView = findViewById(R.id.subject);
         starView = findViewById(R.id.flagged);
         contactPictureView = findViewById(R.id.contact_picture);
@@ -243,6 +245,8 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         } else {
             starView.setVisibility(View.GONE);
         }
+
+        unreadIndicatorView.setVisibility(message.isSet(Flag.SEEN) ? View.GONE : View.VISIBLE);
 
         if (message.getSentDate() != null) {
             dateView.setText(

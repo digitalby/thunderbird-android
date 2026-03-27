@@ -33,6 +33,26 @@
             tools:text="Account name"
             />
 
+        <com.google.android.material.chip.Chip
+            android:id="@+id/unread_indicator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="16dp"
+            android:clickable="false"
+            android:paddingVertical="4sp"
+            android:text="@string/message_view_unread_indicator"
+            android:visibility="gone"
+            app:chipMinHeight="0dp"
+            app:ensureMinTouchTargetSize="false"
+            app:layout_constraintBaseline_toBaselineOf="@id/account_name"
+            app:layout_constraintStart_toEndOf="@id/account_name"
+            app:layout_goneMarginStart="16dp"
+            app:textEndPadding="6sp"
+            app:textStartPadding="8sp"
+            tools:visibility="visible"
+            />
+
         <com.fsck.k9.ui.helper.BottomBaselineTextView
             android:id="@+id/subject"
             android:layout_width="0dp"
