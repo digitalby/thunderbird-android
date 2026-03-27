@@ -8,6 +8,8 @@ import android.content.IntentSender
 import android.content.IntentSender.SendIntentException
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.Parcelable
 import android.os.SystemClock
 import android.print.PrintAttributes
@@ -148,6 +150,8 @@ class MessageViewFragment :
     private var currentAttachmentViewInfo: AttachmentViewInfo? = null
     private var isDeleteMenuItemDisabled: Boolean = false
     private var wasMessageMarkedAsOpened: Boolean = false
+    private val markAsReadHandler = Handler(Looper.getMainLooper())
+    private val markAsReadRunnable = Runnable { markMessageAsOpened() }
 
     // Tracks whether the current Create Document flow is for exporting EML (and not for attachments)
     private var pendingEmlExport: Boolean = false
@@ -288,6 +292,11 @@ class MessageViewFragment :
             Lifecycle.State.RESUMED,
         )
 
+        view.findViewById<View>(R.id.message_scrollview).setOnScrollChangeListener { _, _, _, _, _ ->
+            cancelMarkAsOpened()
+            markMessageAsOpened()
+        }
+
         loadMessage(messageReference)
     }
 
@@ -324,8 +333,13 @@ class MessageViewFragment :
 
     override fun onResume() {
         super.onResume()
-        markMessageAsOpened()
+        scheduleMarkAsOpened()
         messageCryptoPresenter.onResume()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        cancelMarkAsOpened()
     }
 
     override fun onDestroy() {
@@ -1068,6 +1082,15 @@ class MessageViewFragment :
         messageTopView.refreshAttachmentThumbnail(attachment)
     }
 
+    private fun scheduleMarkAsOpened() {
+        cancelMarkAsOpened()
+        markAsReadHandler.postDelayed(markAsReadRunnable, MARK_AS_READ_DELAY_MS)
+    }
+
+    private fun cancelMarkAsOpened() {
+        markAsReadHandler.removeCallbacks(markAsReadRunnable)
+    }
+
     private fun markMessageAsOpened() {
         val message = message ?: return
 
@@ -1119,7 +1142,7 @@ class MessageViewFragment :
 
             // Only mark the message as opened when the fragment is resumed, i.e. when this is the active message.
             if (isResumed) {
-                markMessageAsOpened()
+                scheduleMarkAsOpened()
             }
         }
 
@@ -1220,6 +1243,8 @@ class MessageViewFragment :
 
         private const val STATE_WAS_MESSAGE_MARKED_AS_OPENED = "wasMessageMarkedAsOpened"
         private const val STATE_IS_ACTIVE = "isActive"
+
+        private const val MARK_AS_READ_DELAY_MS = 2_000L
 
         fun newInstance(reference: MessageReference, showAccountIndicator: Boolean): MessageViewFragment {
             return MessageViewFragment().withArguments(
